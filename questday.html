@@ -1,0 +1,812 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5f0">
+  <title>QuestDay — small wins, every day</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #202a32;
+      --muted: #78838b;
+      --paper: #f6f5f0;
+      --card: #fffefa;
+      --line: #e8e7df;
+      --green: #376a55;
+      --green-dark: #285440;
+      --green-soft: #e8f0e9;
+      --gold: #e5b657;
+      --shadow: 0 12px 32px rgb(34 45 39 / 6%);
+      font-family: ui-rounded, "Avenir Next", Avenir, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 82% 4%, rgb(226 231 211 / 54%), transparent 29rem),
+        var(--paper);
+      color: var(--ink);
+    }
+
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+
+    .shell {
+      width: min(1120px, calc(100% - 48px));
+      margin: 0 auto;
+    }
+
+    header {
+      height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgb(61 76 63 / 10%);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -.7px;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 35px;
+      height: 35px;
+      place-items: center;
+      border-radius: 12px;
+      background: var(--green);
+      color: white;
+    }
+
+    .brand-mark svg { width: 20px; height: 20px; }
+
+    .header-note {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .header-note svg { width: 16px; height: 16px; color: var(--green); }
+
+    main { padding: 46px 0 72px; }
+
+    .intro {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 24px;
+      margin-bottom: 30px;
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(32px, 5vw, 48px);
+      line-height: 1.08;
+      letter-spacing: -2px;
+    }
+
+    .subtitle {
+      max-width: 440px;
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .date-stamp {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 15px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgb(255 254 250 / 75%);
+      color: #53615b;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .date-stamp svg { width: 17px; height: 17px; color: var(--green); }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr 1fr;
+      gap: 15px;
+      margin-bottom: 33px;
+    }
+
+    .stat-card {
+      min-height: 128px;
+      padding: 20px 22px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+    }
+
+    .progress-card {
+      position: relative;
+      overflow: hidden;
+      background: var(--green);
+      border-color: var(--green);
+      color: white;
+    }
+
+    .progress-card::after {
+      position: absolute;
+      right: -24px;
+      bottom: -62px;
+      width: 170px;
+      height: 170px;
+      border: 1px solid rgb(255 255 255 / 13%);
+      border-radius: 50%;
+      content: "";
+      box-shadow: 0 0 0 20px rgb(255 255 255 / 4%), 0 0 0 42px rgb(255 255 255 / 3%);
+    }
+
+    .stat-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .progress-card .stat-label { color: rgb(255 255 255 / 77%); }
+    .stat-label svg { width: 16px; height: 16px; }
+
+    .stat-value {
+      display: block;
+      margin-top: 11px;
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: -1px;
+    }
+
+    .progress-card .stat-value { font-size: 25px; }
+
+    .progress-track {
+      position: relative;
+      z-index: 1;
+      height: 6px;
+      margin-top: 13px;
+      overflow: hidden;
+      border-radius: 6px;
+      background: rgb(255 255 255 / 23%);
+    }
+
+    .progress-fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: #d7edaa;
+      transition: width 350ms ease;
+    }
+
+    .stat-foot {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .progress-card .stat-foot { color: rgb(255 255 255 / 73%); }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 15px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 19px;
+      letter-spacing: -.5px;
+    }
+
+    .quest-count {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .text-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 0 8px 8px;
+      border: 0;
+      background: transparent;
+      color: var(--green);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .text-button:hover { color: var(--green-dark); }
+    .text-button svg { width: 16px; height: 16px; }
+
+    .quest-list { display: grid; gap: 10px; }
+
+    .quest {
+      display: grid;
+      grid-template-columns: 24px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 15px;
+      min-height: 82px;
+      padding: 16px 19px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--card);
+      box-shadow: 0 5px 16px rgb(34 45 39 / 3%);
+      transition: border-color 180ms ease, transform 180ms ease, background 180ms ease;
+    }
+
+    .quest:hover { transform: translateY(-1px); border-color: #d5ddd2; }
+    .quest.is-done { background: #f4f8f2; border-color: #dce8da; }
+
+    .check-wrap {
+      position: relative;
+      width: 23px;
+      height: 23px;
+    }
+
+    .check-wrap input {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      cursor: pointer;
+      opacity: 0;
+    }
+
+    .checkmark {
+      display: grid;
+      width: 23px;
+      height: 23px;
+      place-items: center;
+      border: 1.5px solid #c9d0c8;
+      border-radius: 8px;
+      background: white;
+      color: white;
+      transition: background 160ms ease, border-color 160ms ease;
+    }
+
+    .checkmark svg { width: 15px; height: 15px; opacity: 0; transform: scale(.7); transition: 160ms ease; }
+    .check-wrap input:checked + .checkmark { border-color: var(--green); background: var(--green); }
+    .check-wrap input:checked + .checkmark svg { opacity: 1; transform: scale(1); }
+    .check-wrap input:focus-visible + .checkmark { outline: 3px solid #a9c5ad; outline-offset: 3px; }
+    .check-wrap input:disabled { cursor: default; }
+
+    .quest-copy { min-width: 0; }
+    .quest-name { margin: 0; font-size: 14px; font-weight: 800; }
+    .quest-detail { margin: 4px 0 0; color: var(--muted); font-size: 12px; line-height: 1.4; }
+    .is-done .quest-name { color: #61716a; text-decoration: line-through; text-decoration-color: #a7b5a9; }
+
+    .points {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 9px;
+      border-radius: 9px;
+      background: #f5f1e5;
+      color: #886b2d;
+      white-space: nowrap;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .points svg { width: 13px; height: 13px; }
+
+    .empty-state {
+      padding: 34px 20px;
+      border: 1px dashed #d4d8cf;
+      border-radius: 16px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 13px;
+    }
+
+    .empty-state strong { display: block; margin-bottom: 5px; color: var(--ink); font-size: 14px; }
+
+    footer {
+      display: flex;
+      justify-content: center;
+      margin-top: 24px;
+      color: #929b93;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .2px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgb(24 34 29 / 42%);
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-backdrop[hidden] { display: none; }
+
+    .modal {
+      width: min(420px, 100%);
+      padding: 26px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--card);
+      box-shadow: 0 24px 80px rgb(0 0 0 / 18%);
+    }
+
+    .modal-top { display: flex; align-items: start; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+    .modal h2 { font-size: 21px; }
+    .modal-intro { margin: 7px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+
+    .close-button {
+      display: grid;
+      width: 32px;
+      height: 32px;
+      flex: 0 0 auto;
+      place-items: center;
+      border: 0;
+      border-radius: 10px;
+      background: #f0f0eb;
+      color: #68746d;
+      cursor: pointer;
+    }
+
+    .close-button:hover { background: #e8eae2; }
+    .close-button svg { width: 17px; height: 17px; }
+
+    .field { display: grid; gap: 7px; margin-top: 15px; }
+    .field label { color: #4a5750; font-size: 12px; font-weight: 800; }
+    .field input, .field select {
+      width: 100%;
+      height: 43px;
+      padding: 0 12px;
+      border: 1px solid #dedfd7;
+      border-radius: 10px;
+      outline: none;
+      background: white;
+      color: var(--ink);
+      font-size: 13px;
+    }
+
+    .field input:focus, .field select:focus { border-color: #86a990; box-shadow: 0 0 0 3px rgb(55 106 85 / 10%); }
+    .form-error { min-height: 16px; margin: 10px 0 0; color: #aa4842; font-size: 12px; }
+
+    .modal-actions { display: flex; justify-content: end; gap: 9px; margin-top: 7px; }
+    .button {
+      min-height: 40px;
+      padding: 0 15px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: white;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .button:hover { background: #f6f6f1; }
+    .button-primary { border-color: var(--green); background: var(--green); color: white; }
+    .button-primary:hover { border-color: var(--green-dark); background: var(--green-dark); }
+
+    @media (max-width: 680px) {
+      .shell { width: min(100% - 32px, 520px); }
+      header { height: 68px; }
+      .header-note { font-size: 11px; }
+      main { padding: 35px 0 52px; }
+      .intro { align-items: start; flex-direction: column; gap: 17px; margin-bottom: 23px; }
+      .date-stamp { padding: 9px 12px; }
+      .stats { grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 27px; }
+      .progress-card { grid-column: 1 / -1; min-height: 112px; }
+      .stat-card { min-height: 108px; padding: 16px; }
+      .stat-value { font-size: 24px; }
+      .progress-card .stat-value { margin-top: 8px; }
+      .section-heading { align-items: start; }
+      .quest { grid-template-columns: 23px minmax(0, 1fr) auto; gap: 11px; padding: 14px 13px; }
+      .points { padding: 6px 7px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.2 4.2L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 2.8 14.2 5l3.1-.2.7 3 2.7 1.7-1.1 2.9 1.1 2.9-2.7 1.7-.7 3-3.1-.2-2.2 2.2-2.2-2.2-3.1.2-.7-3-2.7-1.7 1.1-2.9-1.1-2.9 2.7-1.7.7-3 3.1.2L12 2.8Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+        </span>
+        QuestDay
+      </div>
+      <div class="header-note">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42m-9.88 9.88-1.42 1.42" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/></svg>
+        A little progress, every day
+      </div>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="greeting">
+        <div>
+          <p class="eyebrow">Your daily side quests</p>
+          <h1 id="greeting">Make today count.</h1>
+          <p class="subtitle">Small jobs add up. Pick a quest, earn your points, and keep your momentum going.</p>
+        </div>
+        <div class="date-stamp" id="date-stamp">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="3" stroke="currentColor" stroke-width="1.7"/><path d="M8 3v4m8-4v4M4 10h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <span id="today-label"></span>
+        </div>
+      </section>
+
+      <section class="stats" aria-label="Your progress">
+        <article class="stat-card progress-card">
+          <div class="stat-label">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 19V9m7 10V5m7 14v-7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Today's progress
+          </div>
+          <strong class="stat-value" id="progress-value">0 of 0 quests</strong>
+          <div class="progress-track" role="progressbar" id="progress-bar" aria-label="Today's quests" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <span class="stat-foot" id="progress-foot">Every little win counts.</span>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-label">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12.5 3.5c1.8 3.1-.5 4.3 1.1 6.1 1-1 1.4-2 1.4-3 2.3 2.1 4 4.5 4 7.4a7 7 0 1 1-14 0c0-2.8 1.5-5.3 4.4-7.9-.1 2.1.3 3.2 1.1 4 1.5-1.5 2.3-3.5 2-6.6Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+            Current streak
+          </div>
+          <strong class="stat-value"><span id="streak-value">0</span> days</strong>
+          <span class="stat-foot" id="streak-foot">Start a quest to spark a streak.</span>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-label">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v10m3-7.5c0-1.1-1.1-1.8-3-1.8s-3 .7-3 1.8 1.1 1.6 3 2c1.9.4 3 1 3 2.2s-1.1 2.1-3 2.1-3-.8-3-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            Points earned
+          </div>
+          <strong class="stat-value" id="points-value">0</strong>
+          <span class="stat-foot">Your all-time total</span>
+        </article>
+      </section>
+
+      <section aria-labelledby="quests-heading">
+        <div class="section-heading">
+          <div class="section-title">
+            <h2 id="quests-heading">Today's quests</h2>
+            <span class="quest-count" id="quest-count"></span>
+          </div>
+          <button class="text-button" id="add-quest-button" type="button">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14m-7-7h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Add a quest
+          </button>
+        </div>
+        <div class="quest-list" id="quest-list"></div>
+      </section>
+
+      <footer>Built for the small wins that make a big difference.</footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-description">
+      <div class="modal-top">
+        <div>
+          <h2 id="modal-title">Add a side quest</h2>
+          <p class="modal-intro" id="modal-description">Make it small, specific, and easy to check off.</p>
+        </div>
+        <button class="close-button" id="close-modal" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <form id="quest-form">
+        <div class="field">
+          <label for="quest-title">Quest name</label>
+          <input id="quest-title" name="title" maxlength="60" placeholder="e.g. List three items for sale" required>
+        </div>
+        <div class="field">
+          <label for="quest-detail">A little detail <span style="font-weight:500;color:#929b93">(optional)</span></label>
+          <input id="quest-detail" name="detail" maxlength="100" placeholder="What does done look like?">
+        </div>
+        <div class="field">
+          <label for="quest-points">Points</label>
+          <select id="quest-points" name="points">
+            <option value="5">5 points · quick win</option>
+            <option value="10" selected>10 points · regular quest</option>
+            <option value="20">20 points · big effort</option>
+          </select>
+        </div>
+        <p class="form-error" id="form-error" role="alert"></p>
+        <div class="modal-actions">
+          <button class="button" id="cancel-modal" type="button">Cancel</button>
+          <button class="button button-primary" type="submit">Add quest</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "questday-v1";
+      const defaults = [
+        { id: "tidy-space", title: "Reset one small space", detail: "Clear a desk, shelf, or one corner.", points: 10 },
+        { id: "move-body", title: "Get outside for 15 minutes", detail: "A short walk counts. Fresh air is a bonus.", points: 10 },
+        { id: "side-income", title: "Make one side-income move", detail: "Send a pitch, post an item, or find a lead.", points: 20 },
+        { id: "future-you", title: "Do one thing for future you", detail: "Prep tomorrow, pay a bill, or learn a skill.", points: 10 }
+      ];
+
+      const localDateKey = (date = new Date()) => {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return `${year}-${month}-${day}`;
+      };
+
+      const yesterdayKey = () => {
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+        return localDateKey(yesterday);
+      };
+
+      const readState = () => {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+          if (!saved || typeof saved !== "object") throw new Error("No saved state");
+          const quests = Array.isArray(saved.quests)
+            ? saved.quests.filter(q => q && typeof q.id === "string" && typeof q.title === "string")
+              .map(q => ({
+                id: q.id,
+                title: q.title.slice(0, 60),
+                detail: typeof q.detail === "string" ? q.detail.slice(0, 100) : "",
+                points: [5, 10, 20].includes(Number(q.points)) ? Number(q.points) : 10
+              }))
+            : defaults.map(q => ({ ...q }));
+          const today = localDateKey();
+          const daily = saved.daily && typeof saved.daily === "object" ? saved.daily : {};
+          return {
+            quests,
+            daily: {
+              date: daily.date === today ? today : today,
+              completed: daily.date === today && Array.isArray(daily.completed) ? daily.completed.filter(id => typeof id === "string") : []
+            },
+            totalPoints: Number.isFinite(saved.totalPoints) && saved.totalPoints >= 0 ? saved.totalPoints : 0,
+            streak: Number.isInteger(saved.streak) && saved.streak >= 0 ? saved.streak : 0,
+            lastActiveDate: typeof saved.lastActiveDate === "string" ? saved.lastActiveDate : ""
+          };
+        } catch {
+          return {
+            quests: defaults.map(q => ({ ...q })),
+            daily: { date: localDateKey(), completed: [] },
+            totalPoints: 0,
+            streak: 0,
+            lastActiveDate: ""
+          };
+        }
+      };
+
+      let state = readState();
+
+      const elements = {
+        date: document.getElementById("today-label"),
+        list: document.getElementById("quest-list"),
+        count: document.getElementById("quest-count"),
+        progress: document.getElementById("progress-value"),
+        progressFoot: document.getElementById("progress-foot"),
+        progressBar: document.getElementById("progress-bar"),
+        progressFill: document.getElementById("progress-fill"),
+        streak: document.getElementById("streak-value"),
+        streakFoot: document.getElementById("streak-foot"),
+        points: document.getElementById("points-value"),
+        backdrop: document.getElementById("modal-backdrop"),
+        form: document.getElementById("quest-form"),
+        title: document.getElementById("quest-title"),
+        detail: document.getElementById("quest-detail"),
+        questPoints: document.getElementById("quest-points"),
+        error: document.getElementById("form-error")
+      };
+
+      const persist = () => {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          elements.progressFoot.textContent = "Your browser couldn't save progress.";
+        }
+      };
+
+      const safeId = () => {
+        if (window.crypto && typeof window.crypto.randomUUID === "function") return window.crypto.randomUUID();
+        return `quest-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+      };
+
+      const render = () => {
+        const today = localDateKey();
+        if (state.daily.date !== today) state.daily = { date: today, completed: [] };
+
+        elements.date.textContent = new Intl.DateTimeFormat(undefined, {
+          weekday: "long", month: "long", day: "numeric"
+        }).format(new Date());
+
+        const completed = new Set(state.daily.completed);
+        const doneCount = state.quests.filter(quest => completed.has(quest.id)).length;
+        const total = state.quests.length;
+        const percent = total ? Math.round((doneCount / total) * 100) : 0;
+
+        elements.progress.textContent = `${doneCount} of ${total} ${total === 1 ? "quest" : "quests"}`;
+        elements.progressFoot.textContent = total === 0
+          ? "Add a quest to get started."
+          : doneCount === total
+            ? "All done. You showed up for yourself."
+            : doneCount > 0
+              ? `${total - doneCount} ${total - doneCount === 1 ? "quest" : "quests"} left in today's adventure.`
+              : "Every little win counts.";
+        elements.progressFill.style.width = `${percent}%`;
+        elements.progressBar.setAttribute("aria-valuenow", String(percent));
+        elements.count.textContent = `${total} ${total === 1 ? "quest" : "quests"}`;
+        elements.points.textContent = state.totalPoints.toLocaleString();
+
+        const streakIsCurrent = state.lastActiveDate === today || state.lastActiveDate === yesterdayKey();
+        const visibleStreak = streakIsCurrent ? state.streak : 0;
+        elements.streak.textContent = String(visibleStreak);
+        elements.streakFoot.textContent = visibleStreak > 0
+          ? state.lastActiveDate === today ? "You're keeping the momentum." : "One quest today keeps it alive."
+          : "Start a quest to spark a streak.";
+
+        elements.list.replaceChildren();
+        if (!total) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          const heading = document.createElement("strong");
+          heading.textContent = "A fresh page.";
+          empty.append(heading, document.createTextNode("Add your first quest and make it yours."));
+          elements.list.append(empty);
+          return;
+        }
+
+        for (const quest of state.quests) {
+          const isDone = completed.has(quest.id);
+          const article = document.createElement("article");
+          article.className = `quest${isDone ? " is-done" : ""}`;
+
+          const label = document.createElement("label");
+          label.className = "check-wrap";
+          label.setAttribute("aria-label", `${isDone ? "Completed" : "Complete"}: ${quest.title}`);
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.checked = isDone;
+          checkbox.disabled = isDone;
+          checkbox.setAttribute("aria-label", `Complete ${quest.title}`);
+          checkbox.addEventListener("change", () => completeQuest(quest));
+          const mark = document.createElement("span");
+          mark.className = "checkmark";
+          mark.setAttribute("aria-hidden", "true");
+          mark.innerHTML = '<svg viewBox="0 0 20 20" fill="none"><path d="m4 10.5 4 4L16 6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+          label.append(checkbox, mark);
+
+          const copy = document.createElement("div");
+          copy.className = "quest-copy";
+          const name = document.createElement("p");
+          name.className = "quest-name";
+          name.textContent = quest.title;
+          copy.append(name);
+          if (quest.detail) {
+            const detail = document.createElement("p");
+            detail.className = "quest-detail";
+            detail.textContent = quest.detail;
+            copy.append(detail);
+          }
+
+          const badge = document.createElement("span");
+          badge.className = "points";
+          badge.innerHTML = '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10.5 2.5c1.4 2.4-.4 3.4.8 4.8.8-.8 1.1-1.6 1.1-2.4 1.8 1.6 3.1 3.5 3.1 5.8a5.5 5.5 0 1 1-11 0c0-2.2 1.2-4.1 3.5-6.2-.1 1.7.2 2.5.9 3.2 1.2-1.2 1.8-2.8 1.6-5.2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+          badge.append(document.createTextNode(`${quest.points} pts`));
+          article.append(label, copy, badge);
+          elements.list.append(article);
+        }
+      };
+
+      const completeQuest = quest => {
+        if (state.daily.completed.includes(quest.id)) return;
+        const today = localDateKey();
+        state.daily.completed.push(quest.id);
+        state.totalPoints += quest.points;
+
+        if (state.lastActiveDate !== today) {
+          state.streak = state.lastActiveDate === yesterdayKey() ? state.streak + 1 : 1;
+          state.lastActiveDate = today;
+        }
+
+        persist();
+        render();
+      };
+
+      const openModal = () => {
+        elements.error.textContent = "";
+        elements.backdrop.hidden = false;
+        elements.title.focus();
+      };
+
+      const closeModal = () => {
+        elements.backdrop.hidden = true;
+        document.getElementById("add-quest-button").focus();
+      };
+
+      document.getElementById("add-quest-button").addEventListener("click", openModal);
+      document.getElementById("close-modal").addEventListener("click", closeModal);
+      document.getElementById("cancel-modal").addEventListener("click", closeModal);
+      elements.backdrop.addEventListener("click", event => {
+        if (event.target === elements.backdrop) closeModal();
+      });
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && !elements.backdrop.hidden) closeModal();
+      });
+
+      elements.form.addEventListener("submit", event => {
+        event.preventDefault();
+        const title = elements.title.value.trim();
+        if (!title) {
+          elements.error.textContent = "Give your quest a name first.";
+          elements.title.focus();
+          return;
+        }
+
+        state.quests.push({
+          id: safeId(),
+          title,
+          detail: elements.detail.value.trim(),
+          points: Number(elements.questPoints.value)
+        });
+        persist();
+        render();
+        elements.form.reset();
+        closeModal();
+      });
+
+      render();
+      persist();
+    })();
+  </script>
+</body>
+</html>
